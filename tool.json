@@ -1,14 +1,17 @@
 {
   "id": "cancon-atlas",
   "title": "CanCon Atlas",
-  "description": "Find a recording in the CRTC music database and inspect its Canadian-content decision, language and release details.",
+  "description": "Explore Canadian music by decade, language or artist. Compare CRTC decisions for recordings with the same title, or open a random match.",
   "category": "media",
   "tags": [
     "Canada",
     "music",
     "MAPL",
     "radio",
-    "CRTC"
+    "CRTC",
+    "ISRC",
+    "recordings",
+    "Canadian content"
   ],
   "icon": "disc-3",
   "url": "/cancon-atlas/",

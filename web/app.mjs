@@ -1,10 +1,11 @@
 import {$,el,num,load,select,fail} from './ui.mjs';
-import {entries,normalize,selectRows,decade} from './model.mjs';
-let all=[],matches=[],page=0,selected,edition;
+import {entries,normalize,selectRows,decade,mixedIds} from './model.mjs';
+const keys=['q','cancon','lang','genre','decade','group'];
+let mixed,all=[],matches=[],page=0,selected,edition;
 const size=30, fields=['Title','Artist','Canadian content','Majority language','ISRC','Release date','Duration','Content category','Subcategory','Emerging status'];
 function share(id){
   const url=new URL(location.href);
-  for(const key of ['q','cancon','lang','genre','decade'])url.searchParams.set(key,$(key).value);
+  for(const key of keys)url.searchParams.set(key,$(key).value);
   if(Number.isInteger(id)){
     url.searchParams.set('edition',edition);url.searchParams.set('row',String(id+2));
   } else {url.searchParams.delete('row');url.searchParams.delete('edition');}
@@ -23,7 +24,7 @@ function details(id,jump=false) {
   }
   $('detail').replaceChildren(el('p',entry.row[1]+' · CSV row '+(id+2),'meta'),dl,el('h3','Same artist and title in this edition'),group);
   share(id);
-  if(jump)$('record').focus();
+  if(jump){$('record').focus();$('record').scrollIntoView();}
 }
 function display() {
   const slice=matches.slice(page*size,(page+1)*size);
@@ -37,32 +38,52 @@ function display() {
   $('prev').disabled=page===0;$('next').disabled=(page+1)*size>=matches.length;
 }
 function search() {
-  matches=selectRows(all,$('q').value,$('cancon').value,$('lang').value,$('genre').value,$('decade').value);page=0;display();
+  matches=selectRows($('group').value==='mixed'?all.filter(e=>mixed.has(e.id)):all,$('q').value,$('cancon').value,$('lang').value,$('genre').value,$('decade').value);page=0;display();
   $('record').hidden=!matches.length;
   if(matches.length)details(matches[0].id); else share(null);
-  $('export').disabled=!matches.length;
+  $('random').disabled=$('export').disabled=!matches.length;
 }
 async function start(){
   const [data,status]=await Promise.all([load('recordings'),load('status')]);
-  all=entries(data);edition=status.edition;
+  all=entries(data);mixed=mixedIds(all);edition=status.edition;
   const options=(id,column,label)=>select(id,[['',label],...[...new Set(data.map(r=>r[column]||'Unspecified'))].sort().map(v=>[v,v])]);
   options('cancon',2,'All statuses');options('lang',3,'All languages');options('genre',8,'All subcategories');
   select('decade',[['','All release decades'],...[...new Set(data.map(r=>decade(r[5])))].sort().map(x=>[x,x])]);
   const params=new URLSearchParams(location.search);
-  $('q').value=params.get('q')??'Sloan';$('raw').href=status.source;
+  $('q').value=params.get('q')??'';$('raw').href=status.source;
   $('status').textContent=num(status.count)+' source rows · CRTC edition '+edition+' · Retrieved '+status.retrieved;
-  for(const key of ['cancon','lang','genre','decade'])if([...$(key).options].some(o=>o.value===params.get(key)))$(key).value=params.get(key);
+  for(const key of keys.slice(1))if([...$(key).options].some(o=>o.value===params.get(key)))$(key).value=params.get(key);
+  function apply(values){
+    for(const key of keys)$(key).value=values[key]||'';
+    search();$('index').focus();$('index').scrollIntoView();
+  }
+  const ideas=[
+    ['Different decisions',{group:'mixed'}],
+    ['French-language music',{lang:'French'}],
+    ['1990s Canadian selections',{decade:'1990s',cancon:'Yes'}],
+    ['Jazz and blues',{genre:'34 - Jazz and blues'}],
+    ['Sloan’s Coax Me',{q:'Sloan Coax Me'}],
+    ['Avril Lavigne’s Complicated',{q:'Avril Lavigne Complicated'}]
+  ];
+  for(const [name,values] of ideas){
+    const n=selectRows(values.group?all.filter(e=>mixed.has(e.id)):all,values.q||'',values.cancon,values.lang,values.genre,values.decade).length;
+    if(!n)continue;
+    const button=el('button',name+' · '+num(n));
+    button.onclick=()=>apply(values);$('ideas').append(button);
+  }
+  $('clear').onclick=()=>apply({});
+  $('random').onclick=()=>details(matches[Math.floor(Math.random()*matches.length)].id,true);
   $('export').onclick=()=>{
     const rows=matches.map(e=>({sourceRow:e.id+2,...Object.fromEntries(fields.map((name,i)=>[name,e.row[i]]))}));
-    const doc={edition,source:status.source,filters:Object.fromEntries(['q','cancon','lang','genre','decade'].map(id=>[id,$(id).value])),rows};
+    const doc={edition,source:status.source,filters:Object.fromEntries(keys.map(id=>[id,$(id).value])),rows};
     const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
     const a=el('a');a.href=url;a.download='crtc-music-'+edition+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   $('filters').onsubmit=e=>e.preventDefault();
-  $('q').oninput=search;for(const id of ['cancon','lang','genre','decade'])$(id).onchange=search;
+  $('q').oninput=search;for(const id of keys.slice(1))$(id).onchange=search;
   $('prev').onclick=()=>{page--;display();};$('next').onclick=()=>{page++;display();};
   search();
   const target=Number(params.get('row'))-2;
-  if(params.get('edition')===edition && matches.some(e=>e.id===target))details(target);
+  if(params.get('edition')===edition && matches.some(e=>e.id===target))details(target,location.hash==='#record');
 }
 start().catch(fail);

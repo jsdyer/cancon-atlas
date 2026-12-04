@@ -12,3 +12,20 @@ export function selectRows(items,query,cancon,language,sub,period='') {
   return items.filter(({row:r,text}) => words.every(w=>text.includes(w))
     && (!cancon || r[2]===cancon) && (!language || (r[3]||'Unspecified')===language) && (!sub || r[8]===sub) && (!period || decade(r[5])===period));
 }
+
+export function mixedIds(items){
+  const groups=new Map();
+  for(const entry of items){
+    const [title,artist]=entry.row;
+    if(!title||!artist)continue;
+    const key=JSON.stringify([title,artist]);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(entry);
+  }
+  const ids=new Set();
+  for(const group of groups.values()){
+    const decisions=new Set(group.map(e=>e.row[2]));
+    if(decisions.has('Yes')&&decisions.has('No'))for(const e of group)ids.add(e.id);
+  }
+  return ids;
+}

@@ -2,11 +2,13 @@
 
 [CanCon Atlas](https://coolcode.ca/cancon-atlas/) · [CoolCode](https://coolcode.ca/)
 
-Find a recording in the CRTC music database and inspect its Canadian-content decision, language and release details.
+Explore Canadian music by decade, language or artist. Compare CRTC decisions for recordings with the same title, or open a random match.
 
 <!-- coolcode:guide -->
-Search the October 2026 edition for Gord Bamford or paste an ISRC. The count shows matching selection rows. Browse different recordings of the same song and check each row’s Canadian-content status.
+Choose Different decisions to find identical artist and title labels with both Yes and No CanCon rows. The comparison page groups recording codes, release dates and durations. Try French-language selections, narrow by decade and open a random match.
 <!-- /coolcode:guide -->
+
+The [mixed decisions index](https://coolcode.ca/cancon-atlas/mixed-decisions/) regenerates with every build. It groups exact nonempty artist and title labels across the full edition before applying interactive filters. Matching labels can cover different recordings. The source gives no explanation for differing decisions. Random selection gives every matching row equal probability, so recordings with many rows appear more often.
 
 ## Exploring the music index
 
@@ -18,7 +20,7 @@ The source lists the majority language of each selection. The initial edition co
 
 [CRTC music dataset and downloadable dictionary](https://open.canada.ca/data/en/dataset/086cf10b-d8d3-4c11-8bc2-60b4769d50db). Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
-The monthly importer discovers the latest dated English CSV in Open Canada, validates the header and full-row count, and writes a compressed edition. The static build expands it once. Your search stays in your browser. A dated recording link includes the source row and edition because row positions can change across releases.
+The monthly importer discovers the latest dated English CSV in Open Canada, validates the header and full-row count, and writes a compressed edition. The static build expands it once. Filtering runs locally. Shared URLs include the search terms. A dated recording link includes the source row and edition because row positions can change across releases.
 
 ## Development
 

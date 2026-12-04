@@ -34,6 +34,19 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_sitemap_contains_real_canonical_pages(self):
+        import xml.etree.ElementTree as ET
+        build(self.root)
+        output = self.root / "dist"
+        urls = ET.parse(output/"sitemap.xml").findall(".//{*}loc")
+        self.assertEqual(len(urls), 2)
+        for node in urls:
+            url = node.text
+            self.assertTrue(url.startswith("https://coolcode.ca/cancon-atlas/"))
+            html = (output/url.removeprefix("https://coolcode.ca/cancon-atlas/")/"index.html").read_text()
+            self.assertIn('rel="canonical" href="'+url+'"', html)
+            self.assertIn('name="description"', html)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

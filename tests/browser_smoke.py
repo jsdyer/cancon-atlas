@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -24,12 +25,23 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector('#rows tr')
+                page.get_by_role('button',name='Different decisions',exact=False).click()
+                assert page.input_value('#group') == 'mixed'
+                page.click('#random')
+                assert 'CSV row' in page.inner_text('#detail')
+                page.click('#clear')
+                page.locator('a[href="./mixed-decisions/"]').click()
+                page.locator('summary').first.click()
+                page.locator('tbody a').first.click()
+                page.wait_for_selector('#detail dl')
+                assert 'CSV row' in page.inner_text('#detail')
+                page.click('#clear')
                 page.fill('#q','COAX ME Sloan')
                 assert page.locator('#rows tr').count() >= 3
                 page.locator('#rows button').first.click()
