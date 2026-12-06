@@ -47,6 +47,21 @@ class BuildTests(unittest.TestCase):
             self.assertIn('rel="canonical" href="'+url+'"', html)
             self.assertIn('name="description"', html)
 
+    def test_duration_counts_follow_the_full_edition_and_keep_blanks_distinct(self):
+        from discovery import duration_note, comparison
+        records = [['Song','Artist',decision,'','record','',time] for decision,time in
+                   [('Yes','00:00'),('No','00:00'),('Yes',''),('No','04:49')]]
+        note = duration_note(records)
+        self.assertIn('2 of 4 rows (50.0%)',note)
+        self.assertIn('1</strong> are marked non-Canadian',note)
+        html = comparison('Song','Artist',list(enumerate(records,2)),'2026-12-01')
+        self.assertIn('2 of 4 rows show 00:00',html)
+        self.assertIn('Unknown (blank)',html)
+        self.assertEqual(html.count('Unknown (00:00)'),2)
+        self.assertIn('04:49',html)
+        self.assertIn('row=5#record',html)
+        self.assertIn('Show rows with a playing time (1)',html)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 import os
 import shutil
 import tempfile
@@ -58,6 +59,31 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                base=f'http://127.0.0.1:{server.server_port}/example-tool/'
+                rows=json.loads((ROOT/'dist/data/recordings.json').read_text())
+                zeros=sum(r[6]=='00:00' for r in rows)
+                page.goto(base+'?duration=zero#index')
+                page.wait_for_selector('#rows tr')
+                assert page.input_value('#duration')=='zero'
+                assert f'{zeros:,} matching rows' == page.inner_text('#count')
+                page.locator('#rows button').first.click()
+                assert 'Unknown (00:00)' in page.inner_text('#detail')
+                with page.expect_download() as saved:
+                    page.click('#export')
+                doc=json.loads(saved.value.path().read_text())
+                assert doc['filters']['duration']=='zero'
+                assert all(row['Duration']=='00:00' for row in doc['rows'])
+                assert 'unknown' in doc['durationNote']
+                page.select_option('#duration','timed')
+                assert 'Unknown (00:00)' not in page.inner_text('#detail')
+                assert 'duration=timed' in page.url
+                static=browser.new_page(java_script_enabled=False,viewport={'width':320,'height':760})
+                static.goto(base+'mixed-decisions/#duration')
+                assert f'{zeros:,} of {len(rows):,}' in static.inner_text('#duration')
+                static.locator('summary').first.click()
+                assert static.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                assert static.locator('.scroll').first.evaluate('e=>e.scrollWidth<=e.clientWidth')
+                static.close()
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: published data interaction and mobile layout")

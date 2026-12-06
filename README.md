@@ -5,7 +5,7 @@
 Explore Canadian music by decade, language or artist. Compare CRTC decisions for recordings with the same title, or open a random match.
 
 <!-- coolcode:guide -->
-Choose Different decisions to find identical artist and title labels with both Yes and No CanCon rows. The comparison page groups recording codes, release dates and durations. Try French-language selections, narrow by decade and open a random match.
+Choose Different decisions to find identical artist and title labels with both Yes and No CanCon rows. Open the 5th Dimension’s Aquarius to compare playing times. The Duration filter separates supplied times from rows where the CRTC file says 00:00. The Atlas labels these unknown and keeps the raw values in downloads. Try French-language selections, narrow by decade and open a random match.
 <!-- /coolcode:guide -->
 
 The [mixed decisions index](https://coolcode.ca/cancon-atlas/mixed-decisions/) regenerates with every build. It groups exact nonempty artist and title labels across the full edition before applying interactive filters. Matching labels can cover different recordings. The source gives no explanation for differing decisions. Random selection gives every matching row equal probability, so recordings with many rows appear more often.
@@ -15,6 +15,12 @@ The [mixed decisions index](https://coolcode.ca/cancon-atlas/mixed-decisions/) r
 The first edition contains 19,687 CRTC selection rows dated October 22, 2026. The CRTC marks 16,818 as Canadian and 2,869 as non-Canadian. Search for Sloan and open “COAX ME” to switch between published ISRCs for recordings that share the same artist label and title. An ISRC identifies a recording. Different versions and alternate identifiers are retained as published. The detail panel gives the CSV row number, release date, duration, content category and emerging status. Most searches match words across the title, artist and ISRC together. Download all matching records as JSON, including source row numbers and filters. The view URL records the selected filters. Filters work on the complete edition and the table displays 30 rows at a time.
 
 The source lists the majority language of each selection. The initial edition contains 43 rows with no language. All emerging-artist values in this edition read N/A. These values are displayed as supplied. The database does not publish a province of origin or counts of actual radio plays.
+
+## Reading durations
+
+The CRTC dictionary defines duration for the specific version. It gives no special definition for 00:00. We therefore treat the playing time as unknown and distinguish it from an empty field. A different recording can have a different runtime. Never substitute a duration from a neighbouring row. JSON keeps the source Duration string with a separate interpretation note.
+
+In the October 22, 2026 edition the English CSV and XLSX duration columns match throughout. Of 19,687 rows, 12,891 contain 00:00 (10,958 Yes and 1,933 No). The 5th Dimension example has 23 such rows out of 29. CSV row 926 gives 00:00 for DEB790323100. Row 935 gives 04:49 for USAR10001747. The workbook adds a title line, so its row numbers are one higher. Recheck the dictionary if the format changes. The [duration explanation](https://coolcode.ca/cancon-atlas/mixed-decisions/#duration) recalculates the counts with each build.
 
 ## Source and release
 

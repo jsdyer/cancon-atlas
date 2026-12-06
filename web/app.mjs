@@ -1,6 +1,6 @@
-import {$,el,num,load,select,fail} from './ui.mjs';
-import {entries,normalize,selectRows,decade,mixedIds} from './model.mjs';
-const keys=['q','cancon','lang','genre','decade','group'];
+import {$,el,num,load,select,fail,link} from './ui.mjs';
+import {entries,normalize,selectRows,decade,mixedIds,durationLabel} from './model.mjs?v=duration';
+const keys=['q','cancon','lang','genre','decade','group','duration'];
 let mixed,all=[],matches=[],page=0,selected,edition;
 const size=30, fields=['Title','Artist','Canadian content','Majority language','ISRC','Release date','Duration','Content category','Subcategory','Emerging status'];
 function share(id){
@@ -16,7 +16,15 @@ function details(id,jump=false) {
   selected=id;
   $('record-title').textContent=entry.row[0];
   const dl=el('dl');
-  fields.slice(1).forEach((f,i)=>dl.append(el('dt',f),el('dd',entry.row[i+1]||'Unspecified')));
+  fields.slice(1).forEach((f,i)=>{
+    const raw=entry.row[i+1];
+    const value=el('dd',f==='Duration'?durationLabel(raw):raw||'Unspecified');
+    if(f==='Duration' && raw==='00:00'){
+      value.append(el('div','The source gives 00:00 for this version. Its playing time is unknown.','quiet'),
+        link('How common is this?', './mixed-decisions/#duration'));
+    }
+    dl.append(el('dt',f),value);
+  });
   const related=all.filter(e=>normalize(e.row[0])===normalize(entry.row[0]) && normalize(e.row[1])===normalize(entry.row[1]));
   const group=el('div',undefined,'buttons');
   for(const e of related) {
@@ -30,15 +38,15 @@ function display() {
   const slice=matches.slice(page*size,(page+1)*size);
   const trs=slice.map(({id,row})=>{
     const tr=el('tr'),td=el('td'),b=el('button',row[0]||'Untitled','link');b.onclick=()=>details(id,true);
-    td.append(b);tr.append(td,...[1,2,3,4].map(i=>el('td',row[i]||'Unspecified')));return tr;
+    td.append(b);tr.append(td,...[1,2,3,4].map(i=>el('td',row[i]||'Unspecified')),el('td',durationLabel(row[6])));return tr;
   });
   $('rows').replaceChildren(...trs);$('count').textContent=num(matches.length)+' matching rows';
-  $('stats').textContent=num(matches.filter(x=>x.row[2]==='Yes').length)+' marked Canadian · '+num(new Set(matches.map(x=>x.row[1])).size)+' distinct artist labels';
+  $('stats').textContent=num(matches.filter(x=>x.row[2]==='Yes').length)+' marked Canadian · '+num(new Set(matches.map(x=>x.row[1])).size)+' distinct artist labels · '+num(matches.filter(x=>x.row[6]==='00:00').length)+' with 00:00';
   $('range').textContent=matches.length?'Rows '+num(page*size+1)+'–'+num(page*size+slice.length)+' of '+num(matches.length):'No matching rows. Try a shorter search or change a filter.';
   $('prev').disabled=page===0;$('next').disabled=(page+1)*size>=matches.length;
 }
 function search() {
-  matches=selectRows($('group').value==='mixed'?all.filter(e=>mixed.has(e.id)):all,$('q').value,$('cancon').value,$('lang').value,$('genre').value,$('decade').value);page=0;display();
+  matches=selectRows($('group').value==='mixed'?all.filter(e=>mixed.has(e.id)):all,$('q').value,$('cancon').value,$('lang').value,$('genre').value,$('decade').value,$('duration').value);page=0;display();
   $('record').hidden=!matches.length;
   if(matches.length)details(matches[0].id); else share(null);
   $('random').disabled=$('export').disabled=!matches.length;
@@ -58,6 +66,7 @@ async function start(){
     search();$('index').focus();$('index').scrollIntoView();
   }
   const ideas=[
+    ['5th Dimension’s Aquarius',{q:'5th Dimension Aquarius'}],
     ['Different decisions',{group:'mixed'}],
     ['French-language music',{lang:'French'}],
     ['1990s Canadian selections',{decade:'1990s',cancon:'Yes'}],
@@ -75,7 +84,7 @@ async function start(){
   $('random').onclick=()=>details(matches[Math.floor(Math.random()*matches.length)].id,true);
   $('export').onclick=()=>{
     const rows=matches.map(e=>({sourceRow:e.id+2,...Object.fromEntries(fields.map((name,i)=>[name,e.row[i]]))}));
-    const doc={edition,source:status.source,filters:Object.fromEntries(keys.map(id=>[id,$(id).value])),rows};
+    const doc={edition,source:status.source,durationNote:'Duration keeps the original CRTC field. CanCon Atlas treats 00:00 as an unknown playing time. Blank fields remain empty.',filters:Object.fromEntries(keys.map(id=>[id,$(id).value])),rows};
     const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
     const a=el('a');a.href=url;a.download='crtc-music-'+edition+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };

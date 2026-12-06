@@ -7,10 +7,21 @@ export function entries(rows) {
 export function decade(date) {
   return /^\d{4}(?:-|$)/.test(date)?date.slice(0,3)+'0s':'Unspecified';
 }
-export function selectRows(items,query,cancon,language,sub,period='') {
+// Keep the original value intact for exports. The CRTC does not define a
+// special meaning for 00:00, so the Atlas cannot infer a playing time.
+export function durationKind(value){
+  if(!value)return 'blank';
+  if(value==='00:00')return 'zero';
+  return /^\d+:[0-5]\d$/.test(value) ? 'timed' : 'other';
+}
+export function durationLabel(value){
+  return ({blank:'Unknown (blank)',zero:'Unknown (00:00)'})[durationKind(value)] || value;
+}
+export function selectRows(items,query,cancon,language,sub,period='',duration='') {
   const words=normalize(query).split(/\s+/).filter(Boolean);
   return items.filter(({row:r,text}) => words.every(w=>text.includes(w))
-    && (!cancon || r[2]===cancon) && (!language || (r[3]||'Unspecified')===language) && (!sub || r[8]===sub) && (!period || decade(r[5])===period));
+    && (!cancon || r[2]===cancon) && (!language || (r[3]||'Unspecified')===language) && (!sub || r[8]===sub) && (!period || decade(r[5])===period)
+    && (!duration || durationKind(r[6])===duration));
 }
 
 export function mixedIds(items){

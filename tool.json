@@ -1,7 +1,7 @@
 {
   "id": "cancon-atlas",
   "title": "CanCon Atlas",
-  "description": "Explore Canadian music by decade, language or artist. Compare CRTC decisions for recordings with the same title, or open a random match.",
+  "description": "Explore Canadian music by decade, language or artist. Compare CRTC decisions and playing times for recordings with the same title.",
   "category": "media",
   "tags": [
     "Canada",
@@ -11,6 +11,9 @@
     "CRTC",
     "ISRC",
     "recordings",
+    "duration",
+    "00:00",
+    "Aquarius",
     "Canadian content"
   ],
   "icon": "disc-3",
