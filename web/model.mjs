@@ -40,3 +40,33 @@ export function mixedIds(items){
   }
   return ids;
 }
+
+// Linear interpolation on zero-based ranks, the same convention as PERCENTILE.INC.
+export function playingTimes(items) {
+  const groups = new Map();
+  for (const {row} of items) {
+    const period = decade(row[5]);
+    if (!groups.has(period)) groups.set(period, {period, total: 0, times: []});
+    const g = groups.get(period);
+    g.total++;
+    if (durationKind(row[6]) !== 'timed') continue;
+    const [minutes,seconds] = row[6].split(':').map(Number);
+    const value = 60 * minutes + seconds;
+    if (value > 0 && Number.isSafeInteger(value)) g.times.push(value);
+  }
+  return Array.from(groups.values(), ({period,total,times}) => {
+    times.sort((a,b) => a-b);
+    function at(q) {
+      if (!times.length) return null;
+      const i = (times.length-1)*q, j = Math.floor(i);
+      return times[j] + (times[Math.ceil(i)]-times[j])*(i-j);
+    }
+    return {period,total,n:times.length,low:at(.25),mid:at(.5),high:at(.75)};
+  }).sort((a,b) => a.period.localeCompare(b.period));
+}
+
+export function clock(seconds) {
+  if (seconds === null) return '—';
+  const s = Math.round(seconds);
+  return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+}

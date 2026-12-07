@@ -1,5 +1,6 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
-import {entries,normalize,selectRows,decade,mixedIds,durationLabel} from './model.mjs?v=duration';
+import {drawTimes} from './playing-time.mjs';
+import {entries,normalize,selectRows,decade,mixedIds,durationLabel} from './model.mjs?v=playing-time';
 const keys=['q','cancon','lang','genre','decade','group','duration'];
 let mixed,all=[],matches=[],page=0,selected,edition;
 const size=30, fields=['Title','Artist','Canadian content','Majority language','ISRC','Release date','Duration','Content category','Subcategory','Emerging status'];
@@ -46,7 +47,16 @@ function display() {
   $('prev').disabled=page===0;$('next').disabled=(page+1)*size>=matches.length;
 }
 function search() {
-  matches=selectRows($('group').value==='mixed'?all.filter(e=>mixed.has(e.id)):all,$('q').value,$('cancon').value,$('lang').value,$('genre').value,$('decade').value,$('duration').value);page=0;display();
+  const scope=selectRows($('group').value==='mixed'?all.filter(e=>mixed.has(e.id)):all,$('q').value,$('cancon').value,$('lang').value,$('genre').value,'',$('duration').value);
+  const period=$('decade').value;
+  matches=period?scope.filter(e=>decade(e.row[5])===period):scope;
+  drawTimes(scope,period,value=>{
+    $('decade').value=value;
+    search();
+    $('index').focus();
+    $('index').scrollIntoView();
+  });
+  page=0;display();
   $('record').hidden=!matches.length;
   if(matches.length)details(matches[0].id); else share(null);
   $('random').disabled=$('export').disabled=!matches.length;
@@ -92,6 +102,10 @@ async function start(){
   $('q').oninput=search;for(const id of keys.slice(1))$(id).onchange=search;
   $('prev').onclick=()=>{page--;display();};$('next').onclick=()=>{page++;display();};
   search();
+  const openChart=()=>{$('playing-time').open=true;};
+  $('open-times').onclick=openChart;
+  window.addEventListener('hashchange',()=>{if(location.hash==='#playing-time')openChart()});
+  if(location.hash==='#playing-time'){openChart();$('playing-time').scrollIntoView();}
   const target=Number(params.get('row'))-2;
   if(params.get('edition')===edition && matches.some(e=>e.id===target))details(target,location.hash==='#record');
 }

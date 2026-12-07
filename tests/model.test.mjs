@@ -19,3 +19,13 @@ test('literal zero, blank and reported durations are distinct and retain their s
  assert.deepEqual(matches('blank'),['']);
  assert.deepEqual(matches(''),original);
 });
+
+import {playingTimes,clock} from '../web/model.mjs';
+test('time bands count source rows, interpolate seconds and keep missing samples visible',()=>{
+ const timed=(year,t)=>({row:['','','','','',year,t]});
+ const bands=playingTimes([timed('1997','04:00'),timed('1998','02:00'),timed('1997','00:00'),timed('1980',''),timed('','03:59')]);
+ assert.deepEqual(bands[1],{period:'1990s',total:3,n:2,low:150,mid:180,high:210});
+ assert.equal(bands[0].mid,null);
+ assert.equal(bands[2].low,239);
+ assert.equal(clock(239.5),'4:00');
+});

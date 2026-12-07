@@ -32,6 +32,17 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector('#rows tr')
+                page.click('#open-times')
+                assert page.locator('#playing-time').evaluate('e=>e.open')
+                page.set_viewport_size({'width':320,'height':800})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.locator('.time-row',has_text='1990s').click()
+                assert page.input_value('#decade')=='1990s'
+                assert page.locator('.time-row[aria-pressed=true]').count()==1
+                page.select_option('#duration','zero')
+                assert page.locator('.midpoint').count()==0
+                page.click('#clear')
+                page.set_viewport_size({'width':1280,'height':1000})
                 page.get_by_role('button',name='Different decisions',exact=False).click()
                 assert page.input_value('#group') == 'mixed'
                 page.click('#random')

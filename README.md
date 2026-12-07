@@ -5,10 +5,14 @@
 Explore Canadian music by decade, language or artist. Compare CRTC decisions for recordings with the same title, or open a random match.
 
 <!-- coolcode:guide -->
-Choose Different decisions to find identical artist and title labels with both Yes and No CanCon rows. Open the 5th Dimension’s Aquarius to compare playing times. The Duration filter separates supplied times from rows where the CRTC file says 00:00. The Atlas labels these unknown and keeps the raw values in downloads. Try French-language selections, narrow by decade and open a random match.
+Open the playing time chart to compare release decades and select one to inspect its recordings. Choose Different decisions to find identical artist and title labels with both Yes and No CanCon rows. Open the 5th Dimension’s Aquarius to compare playing times. The Duration filter separates supplied times from rows where the CRTC file says 00:00. The Atlas labels these unknown and keeps the raw values in downloads. Try French-language selections, narrow by decade and open a random match.
 <!-- /coolcode:guide -->
 
 The [mixed decisions index](https://coolcode.ca/cancon-atlas/mixed-decisions/) regenerates with every build. It groups exact nonempty artist and title labels across the full edition before applying interactive filters. Matching labels can cover different recordings. The source gives no explanation for differing decisions. Random selection gives every matching row equal probability, so recordings with many rows appear more often.
+
+## Playing time by release decade
+
+The chart follows every index filter except decade. Each source row has equal weight. For positive minute and second values we sort seconds and interpolate at ranks `(n-1) × p` for p of 0.25, 0.5 and 0.75. Labels round to the nearest second. The chart shows the usable count alongside all matching rows in each decade. It cannot measure listening patterns or establish a change across all released music. Open [the chart](https://coolcode.ca/cancon-atlas/#playing-time) or filter by language first.
 
 ## Exploring the music index
 

@@ -15,3 +15,24 @@
   .compare td::before{content:attr(data-label);font-weight:650}
 }
 #detail dl{display:grid;grid-template-columns:minmax(8em,1fr) 2fr;gap:.38em 1em;max-width:56rem}dt{font-weight:650}dd{margin:0;overflow-wrap:anywhere}#count{color:var(--accent)}#record{border-top:4px solid var(--accent)}
+
+/* Playing times use a shared clock across release decades. */
+#playing-time{scroll-margin-top:1rem}
+#playing-time summary{font:bold 1.35rem/1.3 var(--display);cursor:pointer}
+#time-rows{--period:10rem;--values:14rem;--space:1rem}
+.time-row{display:grid;grid-template-columns:var(--period) minmax(0,1fr) var(--values);align-items:center;gap:var(--space);width:100%;text-align:left;color:var(--ink);background:#fffdf8;border:1px solid #c5ac8e;padding:.52rem .8rem;margin:.3rem 0;font-variant-numeric:tabular-nums}
+button.time-row:hover,button.time-row[aria-pressed=true]{color:var(--ink);background:#f9e6c7;border-color:#94361f}
+.time-row:focus-visible{outline:3px solid #145a73;outline-offset:2px}
+.time-row .period{font:700 1.24rem/1.2 var(--display)}
+.time-row small{display:block;font:400 .84rem/1.5 system-ui,sans-serif}
+.time-axis{display:flex;justify-content:space-between;margin:1rem calc(var(--values) + var(--space) + .8rem) 0 calc(var(--period) + var(--space) + .8rem);font: .86rem monospace}
+.time-track{display:block;position:relative;height:1.4rem;background:repeating-linear-gradient(90deg,#d7cbb9 0 1px,#f1ece2 1px 25%);border-right:1px solid #d7cbb9}
+.middle-half,.midpoint{position:absolute;top:50%;background:#a43a25}
+.middle-half{height:.85rem;transform:translateY(-50%);border-radius:3px;min-width:2px}
+.midpoint{width:1.04rem;height:1.04rem;transform:translate(-50%,-50%);background:#143e4b;border:2px solid white;outline:1px solid #143e4b;border-radius:50%}
+@media(max-width:770px){
+ .time-row{grid-template-columns:1fr 1.25fr;gap:.4rem;overflow-wrap:anywhere}
+ .time-track{grid-column:1/-1;grid-row:2}
+ .time-axis{margin-inline:.8rem}
+ .time-value{text-align:right}
+}
