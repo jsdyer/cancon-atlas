@@ -70,3 +70,28 @@ export function clock(seconds) {
   const s = Math.round(seconds);
   return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
 }
+
+// Preserve punctuation, accents and collaborations. Matching printed labels
+// cannot establish that a particular ISRC was on the RPM chart.
+export function rpmCredit(title,artist) {
+  if(!title?.trim() || !artist?.trim())return null;
+  return JSON.stringify([title,artist].map(x=>x.normalize('NFC').trim().toLowerCase()));
+}
+export function rpmDates(rows) {
+  const byCredit=new Map();
+  let previous='';
+  for(const [date,title,artist] of rows) {
+    const credit=rpmCredit(title,artist);
+    if(!credit || !/^\d{4}-\d\d-\d\d$/.test(date) || date<=previous ||
+       new Date(date).toISOString().slice(0,10)!==date) throw Error('Invalid chart listing');
+    previous=date;
+    if(!byCredit.has(credit))byCredit.set(credit,[]);
+    byCredit.get(credit).push(date);
+  }
+  return byCredit;
+}
+export function albumLink(artist) {
+  const value=artist?.trim();
+  if(!value || value.length>150 || /\p{Cc}/u.test(value))return '';
+  return 'https://coolcode.ca/setlistatlas/#albums&'+new URLSearchParams({artist:value,store:'CA'});
+}

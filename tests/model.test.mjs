@@ -29,3 +29,17 @@ test('time bands count source rows, interpolate seconds and keep missing samples
  assert.equal(bands[2].low,239);
  assert.equal(clock(239.5),'4:00');
 });
+
+import {albumLink,rpmDates,rpmCredit} from '../web/model.mjs';
+test('RPM dates require the complete title and artist credit and keep listed dates',()=>{
+  const dates=rpmDates([['1985-07-13','Never Surrender','Corey Hart'],['1985-07-20','Never Surrender','Corey Hart']]);
+  assert.deepEqual(dates.get(rpmCredit('NEVER SURRENDER','Corey Hart')),['1985-07-13','1985-07-20']);
+  assert.equal(dates.get(rpmCredit('Never Surrender','Corey Hart & Friends')),undefined);
+  assert.notEqual(rpmCredit('Étude','X'),rpmCredit('Etude','X'));
+  assert.throws(()=>rpmDates([['1985-06-31','A','B']]));
+  assert.throws(()=>rpmDates([['1985-07-13','A','B'],['1985-07-13','C','D']]));
+  assert.equal(albumLink(''), '');
+  const target=new URL(albumLink('A + B & C#1'));
+  assert.equal(target.search,'');
+  assert.equal(new URLSearchParams(target.hash.slice(8)).get('artist'),'A + B & C#1');
+});

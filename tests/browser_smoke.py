@@ -30,8 +30,16 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                page.route("**/charttimemachine/data/charts.json", lambda r: r.fulfill(json=[
+                    ['1985-07-13','Never Surrender','Corey Hart'],['1985-07-20','Never Surrender','Corey Hart']]))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector('#rows tr')
+                page.get_by_role('button',name='Corey Hart’s Never Surrender').click()
+                page.wait_for_selector('#detail a[href*="charttimemachine/#date"]')
+                assert page.locator('#detail a[href*="charttimemachine/#date"]').count()==2
+                assert page.locator('#detail a[href*="setlistatlas"]').first.get_attribute('href').endswith('artist=Corey+Hart&store=CA')
+                page.click('#clear')
+                assert not page.locator('#detail a[href*="charttimemachine/#date"]').count()
                 page.click('#open-times')
                 assert page.locator('#playing-time').evaluate('e=>e.open')
                 page.set_viewport_size({'width':320,'height':800})

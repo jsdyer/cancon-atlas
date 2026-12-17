@@ -1,6 +1,6 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
 import {drawTimes} from './playing-time.mjs';
-import {entries,normalize,selectRows,decade,mixedIds,durationLabel} from './model.mjs?v=playing-time';
+import {albumLink,rpmCredit,rpmDates,entries,normalize,selectRows,decade,mixedIds,durationLabel} from './model.mjs?v=playing-time';
 const keys=['q','cancon','lang','genre','decade','group','duration'];
 let mixed,all=[],matches=[],page=0,selected,edition;
 const size=30, fields=['Title','Artist','Canadian content','Majority language','ISRC','Release date','Duration','Content category','Subcategory','Emerging status'];
@@ -11,6 +11,37 @@ function share(id){
     url.searchParams.set('edition',edition);url.searchParams.set('row',String(id+2));
   } else {url.searchParams.delete('row');url.searchParams.delete('edition');}
   history.replaceState(null,'',url);
+}
+// Keep this optional same-site lookup independent of the CRTC download.
+const rpm=fetch('../charttimemachine/data/charts.json',{
+  credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(12000),
+}).then(r=>r.ok?r.json():null).then(rpmDates).catch(()=>null);
+function follow([title,artist]){
+  const panel=el('div');
+  const albums=albumLink(artist);
+  if(albums){
+    const a=link('Find albums by '+artist+' in Setlist Atlas →',albums);
+    a.referrerPolicy='no-referrer';
+    panel.append(a);
+  }
+  rpm.then(index=>{
+    if(!index || !panel.isConnected)return;
+    const dates=index.get(rpmCredit(title,artist));
+    if(!dates)return;
+    panel.append(el('h3','Canadian #1 dates in Chart Time Machine'),
+      el('p','The RPM listing has the same title and artist credit. The recording may differ.','quiet'));
+    const links=el('div',undefined,'buttons');
+    for(const date of dates){
+      const a=link(date,'https://coolcode.ca/charttimemachine/#date='+date);
+      a.referrerPolicy='no-referrer';
+      links.append(a);
+    }
+    const source=el('p','Dates from Wikipedia contributors via ','quiet');
+    source.append(link('Chart Time Machine sources','https://github.com/jsdyer/charttimemachine#sources-and-interpretation'),
+      ' · ',link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'));
+    panel.append(links,source);
+  });
+  return panel;
 }
 function details(id,jump=false) {
   const entry=all[id]; if(!entry)return;
@@ -31,7 +62,7 @@ function details(id,jump=false) {
   for(const e of related) {
     const b=el('button',e.row[4]||('Source row '+(e.id+2)));b.disabled=e.id===id;b.onclick=()=>details(e.id);group.append(b);
   }
-  $('detail').replaceChildren(el('p',entry.row[1]+' · CSV row '+(id+2),'meta'),dl,el('h3','Same artist and title in this edition'),group);
+  $('detail').replaceChildren(el('p',entry.row[1]+' · CSV row '+(id+2),'meta'),follow(entry.row),dl,el('h3','Same artist and title in this edition'),group);
   share(id);
   if(jump){$('record').focus();$('record').scrollIntoView();}
 }
@@ -81,6 +112,7 @@ async function start(){
     ['French-language music',{lang:'French'}],
     ['1990s Canadian selections',{decade:'1990s',cancon:'Yes'}],
     ['Jazz and blues',{genre:'34 - Jazz and blues'}],
+    ['Corey Hart’s Never Surrender',{q:'Corey Hart Never Surrender'}],
     ['Sloan’s Coax Me',{q:'Sloan Coax Me'}],
     ['Avril Lavigne’s Complicated',{q:'Avril Lavigne Complicated'}]
   ];
