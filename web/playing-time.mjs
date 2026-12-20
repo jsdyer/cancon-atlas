@@ -8,7 +8,7 @@ export function drawTimes(rows,selected,choose) {
   list.replaceChildren();
   if (!groups.length) {
     list.append(el('p','No rows match the other filters. Try a broader search.'));
-    return;
+    return groups;
   }
   const axis=el('div',undefined,'time-axis');
   for(const fraction of [0,.25,.5,.75,1]) axis.append(el('span',clock(fraction*ceiling)));
@@ -35,4 +35,5 @@ export function drawTimes(rows,selected,choose) {
     button.onclick=()=>choose(g.period===selected?'':g.period);
     list.append(button);
   }
+  return groups;
 }

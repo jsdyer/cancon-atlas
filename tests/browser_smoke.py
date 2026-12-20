@@ -40,6 +40,29 @@ def main():
                 assert page.locator('#detail a[href*="setlistatlas"]').first.get_attribute('href').endswith('artist=Corey+Hart&store=CA')
                 page.click('#clear')
                 assert not page.locator('#detail a[href*="charttimemachine/#date"]').count()
+                rows=json.loads((ROOT/'dist/data/recordings.json').read_text())
+                nineties=sum(r[5].startswith('199') for r in rows)
+                key=page.locator('#periods button[value="1990s"]')
+                assert key.locator('small').inner_text()==f'{nineties:,}'
+                key.click()
+                assert page.input_value('#decade')=='1990s'
+                assert key.get_attribute('aria-pressed')=='true'
+                assert page.inner_text('#count')==f'{nineties:,} matching rows'
+                key.click()
+                assert page.input_value('#decade')==''
+                page.locator('#rows button').nth(29).click()
+                page.click('#forward-track')
+                assert page.inner_text('#track-number').startswith('31 of ')
+                assert page.inner_text('#range').startswith('Rows 31')
+                assert '#record' in page.url and page.get_attribute('#permalink','href')==page.url
+                page.reload()
+                page.wait_for_selector('#detail dl')
+                assert page.inner_text('#track-number').startswith('31 of ')
+                page.click('#back-track')
+                assert page.inner_text('#range').startswith('Rows 1–')
+                page.click('#return')
+                assert page.locator('#rows tr.chosen button:focus').count()==1
+                page.click('#clear')
                 page.click('#open-times')
                 assert page.locator('#playing-time').evaluate('e=>e.open')
                 page.set_viewport_size({'width':320,'height':800})
@@ -78,8 +101,15 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.locator('#detail .buttons button:enabled').first.click()
+                assert page.inner_text('#track-number')=='Outside these filters'
+                permalink=page.get_attribute('#permalink','href')
+                page.reload()
+                page.wait_for_selector('#detail dl')
+                assert page.url==permalink
+                assert page.inner_text('#track-number')=='Outside these filters'
+                assert page.input_value('#q')=='CAV170500004'
                 base=f'http://127.0.0.1:{server.server_port}/example-tool/'
-                rows=json.loads((ROOT/'dist/data/recordings.json').read_text())
                 zeros=sum(r[6]=='00:00' for r in rows)
                 page.goto(base+'?duration=zero#index')
                 page.wait_for_selector('#rows tr')

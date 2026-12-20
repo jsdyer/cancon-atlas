@@ -4,6 +4,8 @@
 
 Explore Canadian music by decade, language or artist. Compare CRTC decisions for recordings with the same title, or open a random match.
 
+The decade buttons count recordings that match the other filters. Choose a decade again to clear it. Open a title and use Previous match or Next match to move between recordings, even across index pages. Link to this recording preserves the source edition, row and filters.
+
 <!-- coolcode:guide -->
 Open the playing time chart to compare release decades and select one to inspect its recordings. Choose Different decisions to find identical artist and title labels with both Yes and No CanCon rows. Open the 5th Dimension’s Aquarius to compare playing times. The Duration filter separates supplied times from rows where the CRTC file says 00:00. The Atlas labels these unknown and keeps the raw values in downloads. Try French-language selections, narrow by decade and open a random match.
 Try Corey Hart’s Never Surrender. Select a Canadian number-one date to open the exact RPM listing in Chart Time Machine or take the artist to Setlist Atlas.
