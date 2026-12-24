@@ -43,3 +43,16 @@ test('RPM dates require the complete title and artist credit and keep listed dat
   assert.equal(target.search,'');
   assert.equal(new URLSearchParams(target.hash.slice(8)).get('artist'),'A + B & C#1');
 });
+
+import {reviewGroups} from '../web/model.mjs';
+test('clarifications follow the credit and exact code independently of the date comparison',()=>{
+ const row=['3 FOOT TALL','Classified','No','English','CABS11200121','2011-10-03','03:41'];
+ const {clarified,same}=reviewGroups(entries([row,
+   [...row.slice(0,4),'NEW',row[5],row[6]],
+   ['Other',...row.slice(1)],
+   [...row.slice(0,6),'03:40']
+ ]),{clarification:{title:row[0],artist:row[1],codes:[row[4]]},matchingDetails:[[row[0],row[1],row[5],row[6]]]});
+ assert.deepEqual([...clarified],[0,3]);
+ assert.deepEqual([...same],[0,1]);
+ assert.equal(row[2],'No');
+});

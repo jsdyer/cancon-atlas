@@ -41,6 +41,19 @@ export function mixedIds(items){
   return ids;
 }
 
+// Keys are built from the full edition before any search or language filters.
+export function reviewGroups(items, atlas) {
+  const keys=new Set(atlas.matchingDetails.map(key=>JSON.stringify(key)));
+  const info=atlas.clarification;
+  const clarified=new Set(),same=new Set();
+  for(const {id,row} of items) {
+    const [title,artist,,,code,date,duration]=row;
+    if(keys.has(JSON.stringify([title,artist,date,duration])))same.add(id);
+    if(title===info.title && artist===info.artist && info.codes.includes(code))clarified.add(id);
+  }
+  return {clarified,same};
+}
+
 // Linear interpolation on zero-based ranks, the same convention as PERCENTILE.INC.
 export function playingTimes(items) {
   const groups = new Map();

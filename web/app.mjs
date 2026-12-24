@@ -1,8 +1,12 @@
-import {$,el,num,load,select,fail,link} from './ui.mjs';
+import {$,el,num,load,select,fail,link} from './ui.mjs?v=flags';
 import {drawTimes} from './playing-time.mjs?v=vinyl';
-import {albumLink,rpmCredit,rpmDates,entries,normalize,selectRows,decade,mixedIds,durationLabel} from './model.mjs?v=playing-time';
+import {albumLink,rpmCredit,rpmDates,entries,normalize,selectRows,decade,mixedIds,durationLabel,reviewGroups} from './model.mjs?v=flags';
 const keys=['q','cancon','lang','genre','decade','group','duration'];
-let mixed,all=[],matches=[],page=0,selected,edition;
+let mixed,review,clarification,all=[],matches=[],page=0,selected,edition;
+function grouped(kind){
+  const ids=kind==='mixed'?mixed:kind==='same'?review.same:null;
+  return ids?all.filter(e=>ids.has(e.id)):all;
+}
 const size=30, fields=['Title','Artist','Canadian content','Majority language','ISRC','Release date','Duration','Content category','Subcategory','Emerging status'];
 function share(id,record=false){
   const url=new URL(location.href);
@@ -80,7 +84,8 @@ function details(id,jump=false,navigate=false) {
       value.append(el('div','The source gives 00:00 for this version. Its playing time is unknown.','quiet'),
         link('How common is this?', './mixed-decisions/#duration'));
     }
-    dl.append(el('dt',f),value);
+    const label=f==='Canadian content' && review.clarified.has(id)?'CanCon in the source file':f;
+    dl.append(el('dt',label),value);
   });
   const related=all.filter(e=>sameCredit(e,entry));
   const group=el('div',undefined,'buttons');
@@ -88,6 +93,12 @@ function details(id,jump=false,navigate=false) {
     const b=el('button',e.row[4]||('Source row '+(e.id+2)));b.disabled=e.id===id;b.onclick=()=>details(e.id,true);group.append(b);
   }
   $('detail').replaceChildren(el('p',entry.row[1]+' · CSV row '+(id+2),'meta'),follow(entry.row),dl,el('h3','Same artist and title in this edition'),group);
+  if(review.clarified.has(id)){
+    const note=el('aside',undefined,'correction');
+    note.append(el('strong','Canadian · CRTC clarification, December 23, 2026'),
+      el('p',clarification.note),link('See all seven flags →','./mixed-decisions/#classified'));
+    $('detail').firstElementChild.after(note);
+  }
   share(id,jump||navigate);
   if(jump){$('record').focus();$('record').scrollIntoView();}
 }
@@ -98,6 +109,9 @@ function display() {
     tr.dataset.record=id;
     td.append(b);
     tr.append(td,...[1,2,3,4].map(i=>el('td',row[i]||'Unspecified')),el('td',durationLabel(row[6])));
+    if(review.clarified.has(id)){
+      tr.cells[2].append(el('br'),link('CRTC clarified · Yes','./mixed-decisions/#classified'));
+    }
     Array.from(tr.cells).forEach((cell,i)=>{cell.dataset.label=$('rows').closest('table').tHead.rows[0].cells[i].textContent;});
     return tr;
   });
@@ -107,14 +121,15 @@ function display() {
   $('browse').disabled=!matches.length;
   $('count').textContent=num(matches.length)+(matches.length===1?' matching row':' matching rows');
   const artists=new Set(matches.map(x=>x.row[1])).size;
-  $('stats').textContent=num(matches.filter(x=>x.row[2]==='Yes').length)+' marked Canadian · '+
+  $('stats').textContent=num(matches.filter(x=>x.row[2]==='Yes').length)+' marked Canadian in the file · '+
     num(artists)+(artists===1?' distinct artist label · ':' distinct artist labels · ')+
     num(matches.filter(x=>x.row[6]==='00:00').length)+' with 00:00';
   $('range').textContent=matches.length?'Rows '+num(page*size+1)+'–'+num(page*size+slice.length)+' of '+num(matches.length):'No matching rows. Try a shorter search or change a filter.';
   $('prev').disabled=page===0;$('next').disabled=(page+1)*size>=matches.length;
 }
 function search() {
-  const scope=selectRows($('group').value==='mixed'?all.filter(e=>mixed.has(e.id)):all,$('q').value,$('cancon').value,$('lang').value,$('genre').value,'',$('duration').value);
+  const scope=selectRows(grouped($('group').value),$('q').value,$('cancon').value,$('lang').value,$('genre').value,'',$('duration').value);
+  $('same-note').hidden=$('group').value!=='same';
   const period=$('decade').value;
   matches=period?scope.filter(e=>decade(e.row[5])===period):scope;
   const groups=drawTimes(scope,period,value=>{
@@ -139,6 +154,13 @@ function search() {
 async function start(){
   const [data,status]=await Promise.all([load('recordings'),load('status')]);
   all=entries(data);mixed=mixedIds(all);edition=status.edition;
+  if(status.atlas){
+    review=reviewGroups(all,status.atlas);
+    clarification=status.atlas.clarification;
+  }else{
+    review={clarified:new Set(),same:new Set()};
+    $('group').querySelector('[value="same"]').remove();
+  }
   const options=(id,column,label)=>select(id,[['',label],...[...new Set(data.map(r=>r[column]||'Unspecified'))].sort().map(v=>[v,v])]);
   options('cancon',2,'All statuses');options('lang',3,'All languages');options('genre',8,'All types');
   select('decade',[['','All decades'],...[...new Set(data.map(r=>decade(r[5])))].sort().map(x=>[x,x])]);
@@ -165,7 +187,7 @@ async function start(){
   }
   const ideas=[
     ['5th Dimension’s Aquarius',{q:'5th Dimension Aquarius'}],
-    ['Different decisions',{group:'mixed'}],
+    ['Different flags',{group:'mixed'}],
     ['French-language music',{lang:'French'}],
     ['1990s Canadian selections',{decade:'1990s',cancon:'Yes'}],
     ['Jazz and blues',{genre:'34 - Jazz and blues'}],
@@ -174,7 +196,7 @@ async function start(){
     ['Avril Lavigne’s Complicated',{q:'Avril Lavigne Complicated'}]
   ];
   for(const [name,values] of ideas){
-    const n=selectRows(values.group?all.filter(e=>mixed.has(e.id)):all,values.q||'',values.cancon,values.lang,values.genre,values.decade).length;
+    const n=selectRows(grouped(values.group),values.q||'',values.cancon,values.lang,values.genre,values.decade).length;
     if(!n)continue;
     const button=el('button',name+' · '+num(n));
     button.onclick=()=>apply(values);$('ideas').append(button);
@@ -184,6 +206,9 @@ async function start(){
   $('export').onclick=()=>{
     const rows=matches.map(e=>({sourceRow:e.id+2,...Object.fromEntries(fields.map((name,i)=>[name,e.row[i]]))}));
     const doc={edition,source:status.source,durationNote:'Duration keeps the original CRTC field. CanCon Atlas treats 00:00 as an unknown playing time. Blank fields remain empty.',filters:Object.fromEntries(keys.map(id=>[id,$(id).value])),rows};
+    const affected=matches.filter(e=>review.clarified.has(e.id));
+    if(affected.length)doc.clarifications=[{source:'CRTC radio monitoring team, written response to CoolCode',
+      date:clarification.date,note:clarification.note,canadian:'Yes',sourceRows:affected.map(e=>e.id+2)}];
     const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
     const a=el('a');a.href=url;a.download='crtc-music-'+edition+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };

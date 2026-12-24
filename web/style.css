@@ -36,3 +36,12 @@ button.time-row:hover,button.time-row[aria-pressed=true]{color:var(--ink);backgr
  .time-axis{margin-inline:.8rem}
  .time-value{text-align:right}
 }
+
+.correction { background:#fff1cf; border-left:.35rem solid #a03020; padding:1rem 1.2rem; margin-block:1.1rem }
+.correction p:last-child { margin-bottom:0 }
+#classified, #same-details { scroll-margin-top:1rem }
+.flag-list { list-style:none; padding:0 }
+.flag-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem 1rem; padding:.75rem 0; border-top:1px solid var(--tint); overflow-wrap:anywhere }
+.flag-list small { font-variant-numeric:tabular-nums; color:#614b42 }
+.flag-list strong { padding:.15rem .55rem; background:#e2f1ed; color:#1e473f; border-radius:.25rem; font-variant-numeric:tabular-nums }
+#rows td:nth-child(3) a { font-size:.85rem; font-weight:650 }

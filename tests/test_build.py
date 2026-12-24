@@ -30,7 +30,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn('&lt;img', page)
         self.assertNotIn('<img', page)
         self.assertNotIn('{{', page)
-        self.assertIn('href="./style.css?v=playing-time"', page)
+        self.assertIn('href="./style.css?v=flags"', page)
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
@@ -85,6 +85,25 @@ class BuildTests(unittest.TestCase):
         self.edit(source="javascript:bad()")
         with self.assertRaises(ValueError): build(self.root)
         self.assertEqual((self.root / "dist/index.html").read_bytes(), existing)
+
+
+
+
+class ReviewTests(unittest.TestCase):
+    def test_matching_labels_require_real_dates_positive_times_and_both_flags(self):
+        from discovery import same_details
+        def pair(day='2026-01-01', duration='03:41'):
+            return [['Song','Act',flag,'English',flag,day,duration] for flag in ('Yes','No')]
+        self.assertEqual(len(same_details(pair())),1)
+        for values in [pair(duration='00:00'), pair(duration=''), pair(duration='03:60'),
+                       pair('2026-02-29'), pair(''), pair()[:1] + pair(duration='03:42')[1:]]:
+            self.assertFalse(same_details(values))
+
+    def test_clarification_tracks_only_the_original_codes(self):
+        from discovery import CLASSIFIED, clarification
+        records=[[CLASSIFIED['title'],CLASSIFIED['artist'],'Yes','English',code] for code in CLASSIFIED['codes']]
+        self.assertIn('7 Yes · 0 No',clarification(records+[['3 FOOT TALL','Classified','No','','NEW']],'2027-01-01'))
+        self.assertIn('2 missing or unclear',clarification(records[1:]+records[1:2],'2027-01-01'))
 
 
 if __name__ == "__main__": unittest.main()

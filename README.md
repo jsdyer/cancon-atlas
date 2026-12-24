@@ -2,16 +2,24 @@
 
 [CanCon Atlas](https://coolcode.ca/cancon-atlas/) · [CoolCode](https://coolcode.ca/)
 
-Explore Canadian music by decade, language or artist. Compare CRTC decisions for recordings with the same title, or open a random match.
+Explore Canadian music by decade, language or artist. Compare published CanCon flags for recordings with the same title, or open a random match.
 
 The decade buttons count recordings that match the other filters. Choose a decade again to clear it. Open a title and use Previous match or Next match to move between recordings, even across index pages. Link to this recording preserves the source edition, row and filters.
 
 <!-- coolcode:guide -->
-Open the playing time chart to compare release decades and select one to inspect its recordings. Choose Different decisions to find identical artist and title labels with both Yes and No CanCon rows. Open the 5th Dimension’s Aquarius to compare playing times. The Duration filter separates supplied times from rows where the CRTC file says 00:00. The Atlas labels these unknown and keeps the raw values in downloads. Try French-language selections, narrow by decade and open a random match.
+Open the playing time chart to compare release decades and select one to inspect its recordings. Choose Different flags to find identical artist and title labels with both Yes and No CanCon rows. Choose the matching date and duration filter to narrow the list. Read the CRTC clarification for Classified’s 3 Foot Tall. The Duration filter separates supplied times from rows where the CRTC file says 00:00. The Atlas labels these unknown and keeps the raw values in downloads. Try French-language selections, narrow by decade and open a random match.
 Try Corey Hart’s Never Surrender. Select a Canadian number-one date to open the exact RPM listing in Chart Time Machine or take the artist to Setlist Atlas.
 <!-- /coolcode:guide -->
 
-The [mixed decisions index](https://coolcode.ca/cancon-atlas/mixed-decisions/) regenerates with every build. It groups exact nonempty artist and title labels across the full edition before applying interactive filters. Matching labels can cover different recordings. The source gives no explanation for differing decisions. Random selection gives every matching row equal probability, so recordings with many rows appear more often.
+The [mixed decisions index](https://coolcode.ca/cancon-atlas/mixed-decisions/) regenerates with every build. It groups exact nonempty artist and title labels across the full edition before applying interactive filters. Matching labels can cover different recordings. The file records flags without the reasons behind them. Random selection gives every matching row equal probability, so recordings with many rows appear more often.
+
+## Reading a split flag
+
+The [December 23 clarification](https://coolcode.ca/cancon-atlas/mixed-decisions/#classified) follows seven ISRCs from the October 22, 2026 CSV, rows 131–137. The CRTC radio monitoring team confirmed in writing that all seven qualify as Canadian and that a system error had removed some flags. The Atlas keeps source labels and counts intact. A matching artist, title and one of those seven codes trigger a separate note, including a `clarifications` entry in filtered JSON downloads. The page recounts each code at build time. Missing or duplicate records stay unresolved. A new code for that title receives no automatic decision.
+
+The [matching date and duration filter](https://coolcode.ca/cancon-atlas/?group=same#index) uses exact artist and title, a full valid release date and a positive minute:second duration. A group must include both Yes and No before filters are applied. The October 22 file has 12 such groups across 109 rows. Shared fields do not establish a recording’s identity. Different recording locations can affect eligibility. See the [CRTC’s MAPL criteria](https://crtc.gc.ca/eng/info_sht/r1.htm).
+
+The build adds the dated note and matching keys to the deployed status file under `atlas`. Edit the reviewed ISRCs in `scripts/discovery.py` only after confirming the scope with the CRTC. The source archive stays unchanged.
 
 ## Follow a credit
 

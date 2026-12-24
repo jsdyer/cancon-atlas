@@ -74,7 +74,7 @@ def main():
                 assert page.locator('.midpoint').count()==0
                 page.click('#clear')
                 page.set_viewport_size({'width':1280,'height':1000})
-                page.get_by_role('button',name='Different decisions',exact=False).click()
+                page.get_by_role('button',name='Different flags',exact=False).click()
                 assert page.input_value('#group') == 'mixed'
                 page.click('#random')
                 assert 'CSV row' in page.inner_text('#detail')
@@ -126,12 +126,36 @@ def main():
                 page.select_option('#duration','timed')
                 assert 'Unknown (00:00)' not in page.inner_text('#detail')
                 assert 'duration=timed' in page.url
+                page.goto(base+'?group=same#index')
+                page.wait_for_selector('#same-note')
+                status=json.loads((ROOT/'dist/data/status.json').read_text())
+                if status['edition']=='2026-10-22' and len(status['atlas']['matchingDetails'])==12:
+                    assert '109 matching rows' == page.inner_text('#count')
+                    page.fill('#q','One Week Barenaked Ladies')
+                    assert '77 matching rows' == page.inner_text('#count')
+                    page.select_option('#cancon','No')
+                    assert page.inner_text('#count')=='1 matching row'
+                    assert 'CAN110501991' in page.inner_text('#rows')
+                    assert not page.locator('#detail .correction').count()
+                page.goto(base+'?q=CABS11200121#index')
+                page.wait_for_function("document.querySelector('#count').textContent.length > 0")
+                if page.locator('#rows tr').count():
+                    assert 'CRTC clarified' in page.inner_text('#rows')
+                    page.locator('#rows button').first.click()
+                    assert 'Canadian · CRTC clarification' in page.inner_text('#detail')
+                    with page.expect_download() as saved:
+                        page.click('#export')
+                    doc=json.loads(saved.value.path().read_text())
+                    assert doc['clarifications'][0]['canadian']=='Yes'
+                    assert doc['rows'][0]['Canadian content']==rows[doc['rows'][0]['sourceRow']-2][2]
                 static=browser.new_page(java_script_enabled=False,viewport={'width':320,'height':760})
                 static.goto(base+'mixed-decisions/#duration')
                 assert f'{zeros:,} of {len(rows):,}' in static.inner_text('#duration')
                 static.locator('summary').first.click()
                 assert static.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 assert static.locator('.scroll').first.evaluate('e=>e.scrollWidth<=e.clientWidth')
+                assert 'system error' in static.inner_text('#classified')
+                assert static.locator('.flag-list li').count()==len(status['atlas']['matchingDetails'])
                 static.close()
                 assert not errors, errors
                 browser.close()
